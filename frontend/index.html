@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Vidinha · Educação financeira</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#app-main">Ir para o conteúdo principal</a>
+
+  <div id="app-shell" class="shell shell--panel">
+    <header class="topbar" id="app-header">
+      <div class="brand">
+        <svg viewBox="0 0 50 52" aria-hidden="true">
+          <path fill="#61ba80" d="M25 21Q-1 20 4 4Q23 1 25 21M26 20Q24 0 46 1Q47 21 26 20"/>
+          <rect x="5" y="16" width="40" height="34" rx="15" fill="#633ccb"/>
+          <path d="M16 29v2m18-2v2m-14 5q5 6 10 0" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <span>vidinha</span>
+      </div>
+      <div id="header-actions" class="header-actions"></div>
+    </header>
+
+    <div id="live-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+    <main id="app-main" tabindex="-1">
+      <section class="loading-card" aria-label="Carregando">
+        <p>Carregando a Vidinha...</p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="app-dialog" class="modal" aria-labelledby="dialog-title">
+    <div class="modal-head">
+      <h2 id="dialog-title"></h2>
+      <button type="button" class="close-btn" id="dialog-close" aria-label="Fechar janela">×</button>
+    </div>
+    <p id="dialog-hint" class="modal-hint"></p>
+    <div id="dialog-body"></div>
+    <div id="dialog-error" class="inline-alert" role="alert" hidden></div>
+    <div id="dialog-actions" class="modal-actions"></div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
