@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meu bairro • Vidinha</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fffaf0;color:#302650;font:17px "Trebuchet MS",sans-serif}button,a{font:inherit;color:inherit;font-weight:bold;cursor:pointer;touch-action:manipulation}button{background:white;border:none;border-radius:18px;padding:12px 18px}button:hover,a:hover{filter:brightness(.95)}button:active{transform:translateY(2px)}:focus-visible{outline:4px solid #5630b0;outline-offset:3px}header,main{max-width:1180px;width:94%;margin:auto}header,.row,.brand,.balance,.stop,.pot,.action{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}header{padding:20px 0}.brand{font:bold 37px Arial;letter-spacing:-2px;color:#633ccb;gap:6px}.brand svg{width:43px}.balance{margin-left:auto;background:#fff0ad;padding:7px 16px 7px 8px;border-radius:24px;font-size:19px;gap:7px}.coin{background:#ffc434;color:#9e5200;border:3px solid #f2a21c;box-shadow:inset 0 0 0 2px #ffe576,0 2px #c98312;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:16px}a{font-size:15px;padding:12px;color:#633ccb}
+.map{position:relative;isolation:isolate;aspect-ratio:1100/440;overflow:hidden;border-radius:34px;background:#b7eaf9;box-shadow:0 6px #c6dd91}.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.welcome{position:absolute;top:7%;left:4%}h1,h2,p{margin:0}h1{font-size:clamp(28px,3.2vw,42px);letter-spacing:-1.5px}.welcome p{margin-top:6px;font-weight:bold}.stop{position:absolute;translate:-50% -50%;font-size:clamp(14px,1.6vw,19px);box-shadow:0 4px 0 #52775155;white-space:nowrap;padding:8px 14px 8px 8px;gap:7px;border-radius:26px}.stop b{background:#efe9ff;border-radius:50%;color:#633ccb;display:grid;place-items:center;width:30px;height:30px}.stop.current,.action{background:#633ccb;color:white;box-shadow:0 5px #412296}.current b{background:white}.home{left:20%;top:85%}.shop{left:51%;top:67%}.school{left:83%;top:81%}.mission{display:flex;align-items:center;gap:16px;margin-top:24px;border:2px solid #e6dbff;background:#f4efff;border-radius:24px;padding:16px 20px}.mission strong{display:block;font-size:14px;color:#6746b3;margin-bottom:4px}.mission p{font-size:20px;font-weight:bold}.action{margin-left:auto;padding:14px 24px;justify-content:center;white-space:nowrap}.mission svg{width:48px;flex:none}.row{margin:26px 0 15px}.row button{color:#633ccb;background:#eee7ff}.pots{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-bottom:32px}.pot{text-align:left;background:var(--bg);padding:14px;border-radius:23px;box-shadow:0 4px var(--edge);font-size:19px}.pot svg{width:34%;max-width:80px;color:var(--color)}.pot small{display:block;font-size:15px;margin-top:5px;font-weight:normal}
+dialog{border:0;border-radius:30px;background:#fffaf0;color:inherit;width:min(440px,94%);padding:28px;box-shadow:0 8px #decff9}dialog::backdrop{background:#30265088}dialog p{line-height:1.5;margin:16px 0}.close{float:right;background:#eee7ff;padding:8px 14px;font-size:21px;margin:-8px -8px 0 0}dialog .action{margin:22px auto 4px;width:100%;white-space:normal}.counter{display:flex;align-items:center;gap:10px;margin:10px 0}.counter b{margin-right:auto}.counter button{background:#e5d9ff;font-size:22px;width:46px;height:46px;padding:0}.counter span{width:2em;text-align:center}button:disabled{opacity:.45;cursor:default}
+@media(max-width:850px){.pots{grid-template-columns:1fr 1fr}.mission p{font-size:17px}.welcome p{display:none}.mission{gap:10px;padding:14px}.map{border-radius:24px}}
+@media(max-width:640px){body{font-size:16px}header{gap:4px;padding:12px 0}.brand{font-size:26px;gap:2px}.brand svg{width:31px}.balance{font-size:16px;padding:4px 9px 4px 4px}.balance .unit{display:none}a{font-size:13px;padding:10px 3px}.map{aspect-ratio:1.14}.scene{height:78%;top:22%}.welcome{top:5%;left:6%}.welcome p{display:block;font-size:14px}.stop{font-size:13px;padding:6px 10px;min-height:41px}.stop b{display:none}.home{left:17%;top:86%}.shop{top:73%}.school{top:84%}.mission{flex-wrap:wrap;margin-top:18px}.mission svg{width:36px}.mission div{flex:1}.action{width:100%}.row{margin:20px 0 10px}.row button{font-size:14px}h2{font-size:21px}.pot{gap:6px;font-size:16px;padding:10px 6px}.pot small{font-size:13px}.pots{gap:10px}}
+</style>
+<header>
+<div class="brand"><svg viewBox="0 0 50 52" aria-hidden="true"><path fill="#61ba80" d="M25 21Q-1 20 4 4Q23 1 25 21M26 20Q24 0 46 1Q47 21 26 20"/><rect x="5" y="16" width="40" height="34" rx="15" fill="#633ccb"/><path d="M16 29v2m18-2v2m-14 5q5 6 10 0" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round"/></svg>vidinha</div>
+<div class="balance"><span class="coin">★</span><b id="sum">10</b><span class="unit">moedinhas</span></div>
+<a href="perfis.html">Trocar perfil</a>
+</header>
+<main>
+<section class="map" aria-label="Mapa do meu bairro">
+<div class="welcome"><h1>Oi, Lia!</h1><p>Vamos explorar o bairro?</p></div>
+<!-- Cenário provisório substituível. Os botões do mapa permanecem em HTML. -->
+<svg class="scene" viewBox="0 0 1100 440" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<g id="tree"><ellipse cy="1" rx="37" ry="9" fill="#639952" opacity=".44"/><rect x="-7" y="-72" width="14" height="74" rx="6" fill="#995b40"/><rect x="-36" y="-120" width="72" height="95" rx="36" fill="#379969"/><rect x="-36" y="-120" width="60" height="81" rx="30" fill="#60bf72"/><path d="M-23-87q0-13 10-17" stroke="#9ada7f" stroke-width="9" fill="none" stroke-linecap="round"/></g>
+<g id="cloud" fill="#fff" opacity=".86"><rect width="136" height="28" rx="14"/><circle cx="50" r="29"/><circle cx="89" r="22"/></g>
+<g id="win"><rect width="46" height="57" rx="7" fill="#78c6de" stroke="#fffaf0" stroke-width="7"/><path d="M23 0v57M0 29h46" stroke="#fffaf0" stroke-width="5"/><rect x="-8" y="56" width="62" height="8" rx="4" fill="#b76d50"/></g>
+<g id="flower"><path d="M0 1v14" stroke="#3a965b" stroke-width="4"/><circle r="8" fill="#fffdf0"/><circle r="4" fill="#ffb739"/></g>
+<g id="flowers"><use href="#flower"/><use href="#flower" x="22" y="9"/><use href="#flower" x="37" y="-5"/></g>
+</defs>
+<circle cx="930" cy="76" r="56" fill="#ffe494"/><circle cx="930" cy="76" r="45" fill="#ffce48"/>
+<path d="M915 66v4m30-4v4m-23 12q8 10 16 0" stroke="#864b2d" fill="none" stroke-width="5" stroke-linecap="round"/>
+<use href="#cloud" x="319" y="62"/><use href="#cloud" x="686" y="42"/><use href="#cloud" x="999" y="107"/>
+<path fill="#93d9af" d="M0 174Q157 80 320 175Q450 56 674 150Q811 68 1100 184V440H0"/>
+<path fill="#abe180" d="M0 184Q255 230 431 183T880 182Q944 208 1100 158V440H0"/>
+<path fill="#98d66c" d="M0 310Q270 440 579 319T1100 270V440H0"/>
+<path d="M-40 446Q70 363 204 358C379 348 379 251 552 277S738 389 888 340Q1050 302 1150 431" stroke="#f4c886" stroke-width="81" fill="none" id="road"/>
+<path d="M-40 446Q70 363 204 358C379 348 379 251 552 277S738 389 888 340Q1050 302 1150 431" stroke="#ffe3ac" stroke-width="67" fill="none"/>
+<path d="M-40 446Q70 363 204 358C379 348 379 251 552 277S738 389 888 340Q1050 302 1150 431" stroke="#fff8df" stroke-dasharray="10 20" stroke-linecap="round" stroke-width="8" fill="none"/>
+<use href="#tree" x="49" y="298"/><use href="#tree" x="340" y="248"/><use href="#tree" x="386" y="231"/><use href="#tree" x="745" y="243"/><use href="#tree" x="1050" y="300"/>
+<g transform="translate(209 318)">
+<ellipse rx="129" ry="17" fill="#76b65e"/><rect x="-92" y="-120" width="184" height="121" rx="10" fill="#ffce81"/><rect x="48" y="-177" width="29" height="71" rx="4" fill="#bb6c51"/>
+<path d="M-92-110 0-190 92-110" fill="#ffce81"/><path d="M-107-99 0-188 107-99" fill="none" stroke="#ae493d" stroke-width="28" stroke-linejoin="round" stroke-linecap="round"/><path d="M-107-107 0-196 107-107" fill="none" stroke="#fa715a" stroke-width="24" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cy="-127" r="17" fill="#89d1df" stroke="white" stroke-width="6"/><use href="#win" x="-70" y="-81"/><rect x="8" y="-90" width="60" height="90" rx="10" fill="#8256bd"/><circle cx="53" cy="-44" r="5" fill="#ffda61"/><rect x="-2" y="-7" width="80" height="12" rx="6" fill="#fff3dc"/></g>
+<g transform="translate(559 243)"><ellipse rx="123" ry="16" fill="#76b65e"/><rect x="-98" y="-115" width="196" height="116" rx="9" fill="#ffebaf"/><rect x="-78" y="-82" width="86" height="61" rx="6" fill="#97daed" stroke="#ac7353" stroke-width="6"/><rect x="29" y="-81" width="50" height="81" rx="4" fill="#398b83"/><circle cx="39" cy="-37" r="4" fill="white"/>
+<path d="M-93-149H93L111-101H-111Z" fill="#fffbeb"/><path d="M-93-149H-66L-79-101H-111ZM-40-149H-13L-16-101H-48ZM13-149H40L48-101H16ZM66-149H93L111-101H79Z" fill="#ff7867"/><path d="M-111-101h222" stroke="#d8504c" stroke-width="11" stroke-linecap="round"/>
+<rect x="-93" y="-183" width="186" height="40" rx="13" fill="#28786b"/><text y="-156" text-anchor="middle" font-size="21" font-weight="bold" fill="white">Mercadinho</text></g>
+<g transform="translate(910 300)"><ellipse rx="145" ry="16" fill="#76b65e"/><rect x="-129" y="-112" width="258" height="112" rx="8" fill="#ffb961"/><rect x="-138" y="-124" width="276" height="23" rx="10" fill="#4873b9"/><use href="#win" x="-106" y="-82"/><use href="#win" x="60" y="-82"/><rect x="-50" y="-147" width="100" height="147" fill="#ffebac"/><path d="M-62-135 0-170 62-135Z" fill="#4873b9" stroke="#4873b9" stroke-width="12" stroke-linejoin="round"/><text y="-97" font-size="23" font-weight="bold" text-anchor="middle" fill="#354c84">Escola</text><path d="M-31 0V-50a31 31 0 0 1 62 0V0" fill="#4370ab"/><path d="M0 0V-80" stroke="white" stroke-width="4"/></g>
+<use href="#tree" x="411" y="437"/><use href="#tree" x="679" y="456"/><use href="#tree" x="1091" y="448"/><use href="#flowers" x="61" y="341"/><use href="#flowers" x="312" y="283"/><use href="#flowers" x="493" y="367"/><use href="#flowers" x="713" y="269"/><use href="#flowers" x="994" y="420"/><use href="#flowers" x="239" y="415"/>
+</svg>
+<button class="stop home current"><b>1</b>Casinha</button>
+<button class="stop shop"><b>2</b>Mercadinho</button>
+<button class="stop school"><b>3</b>Escola</button>
+</section>
+<section class="mission"><svg viewBox="0 0 50 50" aria-hidden="true"><path d="M25 3l7 13 15 3-11 11 2 15-13-7-13 7 2-15L3 19l15-3Z" fill="#ffcf40" stroke="#eca12c" stroke-linejoin="round" stroke-width="4"/></svg><div><strong>MISSÃO DO DIA</strong><p id="task">Divida as moedinhas nos seus potes.</p></div><button class="action" id="go">Vamos lá! →</button></section>
+<div class="row"><h2>Meus quatro potes</h2><button id="edit">Dividir moedas</button></div>
+<div class="pots"></div>
+</main>
+<dialog><button class="close" aria-label="Fechar">×</button><h2 id="title"></h2><p id="hint"></p><div id="controls"></div><button class="action" id="done"></button></dialog>
+<script>(()=>{
+const $=s=>document.querySelector(s), modal=$('dialog'), names=['Guardar','Necessário','Desejo','Doar'],
+colors=[['#e1f6de','#b1dfa9','#339766'],['#deeeff','#beddf7','#337ccc'],['#fff0c4','#ffda89','#df911c'],['#ffe2ec','#ffbdd3','#e85785']],
+icons=['◆','✓','★','♥'];
+let amounts=[0,0,0,0], stage=0;
+function render(){
+ $('.pots').innerHTML=names.map((n,i)=>`<button class="pot" style="--bg:${colors[i][0]};--edge:${colors[i][1]};--color:${colors[i][2]}">
+ <svg viewBox="0 0 74 89" aria-hidden="true"><ellipse cx="37" cy="83" rx="31" ry="5" fill="var(--edge)"/><rect x="8" y="15" width="58" height="66" rx="17" fill="#ffffffbe" stroke="currentColor" stroke-width="3"/><rect x="12" y="6" width="50" height="15" rx="6" fill="currentColor"/><circle cx="37" cy="50" r="21" fill="var(--bg)"/><text x="37" y="60" font-size="29" fill="currentColor" text-anchor="middle">${icons[i]}</text></svg>
+ <span>${n}<small>${amounts[i]} ${amounts[i]===1?'moeda':'moedas'}</small></span></button>`).join('');
+ document.querySelectorAll('.pot').forEach((el,i)=>el.onclick=()=>divide(i));
+ document.querySelectorAll('.stop').forEach((el,i)=>el.classList.toggle('current',i===stage));
+ $('#task').textContent=['Divida as moedinhas nos seus potes.','Compare os preços no mercadinho.','Ajude um colega na escola.'][stage];
+}
+function show(title,hint,label,fn){
+ $('#title').textContent=title;$('#hint').textContent=hint;$('#controls').replaceChildren();
+ $('#done').disabled=false;$('#done').textContent=label;$('#done').onclick=fn;
+ if(!modal.open)modal.showModal();
+}
+function divide(i){
+ const copy=amounts.slice();
+ show(names[i]||'Vamos dividir?', ['Guarde um pouco para outro dia.','Reserve 3 moedas para o ônibus.','Separe um pouco para um lanche.','Você escolhe quanto quer doar.'][i]||'Escolha onde colocar suas 10 moedas.','Confirmar',()=>{amounts=copy;stage=1;render();modal.close()});
+ const area=$('#controls');
+ area.innerHTML=names.map((name,j)=>`<div class="counter"><b>${name}</b><button aria-label="Retirar de ${name}">−</button><span></span><button aria-label="Adicionar a ${name}">+</button></div>`).join('')+'<p aria-live="polite"></p>';
+ function update(){
+ const left=10-copy.reduce((a,b)=>a+b,0);
+ area.querySelectorAll('.counter').forEach((el,j)=>{
+ const [minus,plus]=el.querySelectorAll('button');
+ minus.disabled=!copy[j];plus.disabled=!left;minus.onclick=()=>{copy[j]--;update()};plus.onclick=()=>{copy[j]++;update()};el.querySelector('span').textContent=copy[j];
+ });
+ area.querySelector('p').textContent=left?'Para dividir: '+left:copy[1]<3?'O ônibus custa 3 moedas. Coloque pelo menos 3 em Necessário.':'Tudo pronto!';
+ $('#done').disabled=!!left||copy[1]<3;
+ }
+ update();
+}
+function visit(i){
+ if(i===0)return divide();
+ if(i===1)show('No mercadinho','Um lanche custa 2 moedas aqui e 4 na outra banca. Qual custa menos?',stage?'Ir à escola →':'Dividir moedas',()=>{if(!stage)return divide();stage=2;render();modal.close()});
+ if(i===2)show('Na escola','Um colega esqueceu o lanche. Você separou '+amounts[3]+' no pote Doar. Quer mudar a divisão?','Ver meus potes',()=>divide(3));
+}
+document.querySelectorAll('.stop').forEach((el,i)=>el.onclick=()=>visit(i));
+$('.close').onclick=()=>modal.close();$('#go').onclick=()=>visit(stage);$('#edit').onclick=()=>divide();render();
+})();</script>
+</html>
