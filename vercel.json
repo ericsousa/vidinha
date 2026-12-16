@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node -e \"const fs=require('node:fs'),path=require('node:path');const out='dist-frontend';fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});for(const e of fs.readdirSync('frontend',{withFileTypes:true})){if(e.isFile()&&e.name!=='README.md'&&!e.name.startsWith('.'))fs.copyFileSync(path.join('frontend',e.name),path.join(out,e.name));}\"",
+  "outputDirectory": "dist-frontend",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api?__vidinha_path=$1"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "same-origin" }
+      ]
+    }
+  ]
+}

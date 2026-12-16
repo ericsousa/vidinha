@@ -63,26 +63,15 @@ export class HttpBodyError extends Error {
   }
 }
 
-export async function readJsonBody(req) {
-  const chunks = [];
-  let totalBytes = 0;
-
-  for await (const chunk of req) {
-    totalBytes += chunk.length;
-    if (totalBytes > MAX_BODY_BYTES) {
-      throw new HttpBodyError(400, 'Corpo da requisição excede o limite permitido.');
-    }
-    chunks.push(chunk);
-  }
-
-  const raw = Buffer.concat(chunks).toString('utf8').trim();
-  if (raw === '') {
+function parseJsonText(raw) {
+  const trimmed = raw.trim();
+  if (trimmed === '') {
     return {};
   }
 
   let parsed;
   try {
-    parsed = JSON.parse(raw);
+    parsed = JSON.parse(trimmed);
   } catch {
     throw new HttpBodyError(400, 'Corpo JSON inválido.');
   }
@@ -92,6 +81,49 @@ export async function readJsonBody(req) {
   }
 
   return parsed;
+}
+
+export async function readJsonBody(req) {
+  const bodyDescriptor = Object.getOwnPropertyDescriptor(req, 'body');
+  const hasPreparsedBody =
+    req.readableEnded === true &&
+    bodyDescriptor !== undefined &&
+    !bodyDescriptor.get &&
+    bodyDescriptor.value !== undefined;
+
+  if (hasPreparsedBody) {
+    const pre = bodyDescriptor.value;
+    if (typeof pre === 'string') {
+      if (Buffer.byteLength(pre, 'utf8') > MAX_BODY_BYTES) {
+        throw new HttpBodyError(400, 'Corpo da requisição excede o limite permitido.');
+      }
+      return parseJsonText(pre);
+    }
+    if (Buffer.isBuffer(pre)) {
+      if (pre.length > MAX_BODY_BYTES) {
+        throw new HttpBodyError(400, 'Corpo da requisição excede o limite permitido.');
+      }
+      return parseJsonText(pre.toString('utf8'));
+    }
+    if (pre === null || typeof pre !== 'object' || Array.isArray(pre)) {
+      throw new HttpBodyError(400, 'O corpo da requisição deve ser um objeto JSON.');
+    }
+    return pre;
+  }
+
+  const chunks = [];
+  let totalBytes = 0;
+
+  for await (const chunk of req) {
+    const buf = typeof chunk === 'string' ? Buffer.from(chunk) : chunk;
+    totalBytes += buf.length;
+    if (totalBytes > MAX_BODY_BYTES) {
+      throw new HttpBodyError(400, 'Corpo da requisição excede o limite permitido.');
+    }
+    chunks.push(buf);
+  }
+
+  return parseJsonText(Buffer.concat(chunks).toString('utf8'));
 }
 
 export function hasFrontendDirectory(frontendDir) {

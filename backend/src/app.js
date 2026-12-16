@@ -40,8 +40,22 @@ export function createApp(overrides = {}) {
   const store = createStore({
     dataFile: config.dataFile,
     testMode: config.testMode,
+    demoMode: config.demoMode,
+    demoPassword: config.demoPassword,
+    sessionSecret: config.sessionSecret,
     sessionTtlMs: config.sessionTtlMs,
   });
+
+  function isSecureRequest(req) {
+    if (config.cookieSecure) return true;
+    if (req.socket?.encrypted) return true;
+    const forwardedProto = req.headers?.['x-forwarded-proto'];
+    if (typeof forwardedProto === 'string') {
+      const firstProto = forwardedProto.split(',')[0].trim().toLowerCase();
+      if (firstProto === 'https') return true;
+    }
+    return false;
+  }
 
   function getSessionToken(req) {
     const cookies = parseCookies(req.headers.cookie);
@@ -77,6 +91,10 @@ export function createApp(overrides = {}) {
         sendError(res, 405, 'Método não permitido.');
         return;
       }
+      if (config.demoConfigError || config.sessionConfigError) {
+        sendError(res, 503, 'Ambiente de demonstração indisponível: configuração de segurança pendente.');
+        return;
+      }
       const body = await readJsonBody(req);
       const { username, password } = body;
       if (
@@ -102,8 +120,9 @@ export function createApp(overrides = {}) {
       }
 
       const session = store.createSession(user.id);
+      const secure = isSecureRequest(req);
       sendJson(res, 200, user, {
-        'Set-Cookie': buildSessionCookie(session.token, session.maxAgeSeconds),
+        'Set-Cookie': buildSessionCookie(session.token, session.maxAgeSeconds, { secure }),
       });
       return;
     }
@@ -130,8 +149,9 @@ export function createApp(overrides = {}) {
       if (token) {
         store.deleteSession(token);
       }
+      const secure = isSecureRequest(req);
       sendNoContent(res, {
-        'Set-Cookie': buildClearSessionCookie(),
+        'Set-Cookie': buildClearSessionCookie({ secure }),
       });
       return;
     }
@@ -294,7 +314,7 @@ export function createApp(overrides = {}) {
     sendError(res, 404, 'Rota da API não encontrada.');
   }
 
-  const server = http.createServer(async (req, res) => {
+  async function handleRequest(req, res) {
     try {
       const parsedUrl = new URL(req.url ?? '/', 'http://localhost');
       const rawPathname = parsedUrl.pathname;
@@ -302,6 +322,11 @@ export function createApp(overrides = {}) {
 
       if (pathname === '/api' || pathname.startsWith('/api/')) {
         await handleApi(req, res, pathname);
+        return;
+      }
+
+      if (!config.serveFrontend) {
+        sendError(res, 404, 'Rota da API não encontrada.');
         return;
       }
 
@@ -313,7 +338,9 @@ export function createApp(overrides = {}) {
       }
       sendError(res, 500, 'Erro interno no servidor.');
     }
-  });
+  }
+
+  const server = http.createServer(handleRequest);
 
   function listen(port = config.port, host = config.host) {
     return new Promise((resolve, reject) => {
@@ -342,6 +369,7 @@ export function createApp(overrides = {}) {
     server,
     store,
     config,
+    handleRequest,
     listen,
     close,
   };

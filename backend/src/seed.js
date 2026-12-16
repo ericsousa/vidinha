@@ -14,11 +14,13 @@ export function createEmptyDatabase() {
     familyLinks: [],
     games: {},
     sessions: [],
+    revokedSessionIds: [],
+    userSessionNotBefore: {},
   };
 }
 
-export function createTestSeedDatabase() {
-  const passwordHash = () => hashPassword(LOCAL_TEST_PASSWORD);
+function buildFictionalSeedDatabase(password, { isTestFixture = false, isDemoFixture = false }) {
+  const passwordHash = () => hashPassword(password);
 
   return {
     schemaVersion: 1,
@@ -34,7 +36,8 @@ export function createTestSeedDatabase() {
         role: 'child',
         passwordHash: passwordHash(),
         active: true,
-        isTestFixture: true,
+        isTestFixture,
+        isDemoFixture,
       },
       {
         id: 'child-pedro',
@@ -43,7 +46,8 @@ export function createTestSeedDatabase() {
         role: 'child',
         passwordHash: passwordHash(),
         active: true,
-        isTestFixture: true,
+        isTestFixture,
+        isDemoFixture,
       },
       {
         id: 'child-caio',
@@ -52,7 +56,8 @@ export function createTestSeedDatabase() {
         role: 'child',
         passwordHash: passwordHash(),
         active: true,
-        isTestFixture: true,
+        isTestFixture,
+        isDemoFixture,
       },
       {
         id: 'school-user-1',
@@ -61,7 +66,8 @@ export function createTestSeedDatabase() {
         role: 'school',
         passwordHash: passwordHash(),
         active: true,
-        isTestFixture: true,
+        isTestFixture,
+        isDemoFixture,
       },
       {
         id: 'school-user-2',
@@ -70,7 +76,8 @@ export function createTestSeedDatabase() {
         role: 'school',
         passwordHash: passwordHash(),
         active: true,
-        isTestFixture: true,
+        isTestFixture,
+        isDemoFixture,
       },
       {
         id: 'school-user-revoked',
@@ -79,7 +86,8 @@ export function createTestSeedDatabase() {
         role: 'school',
         passwordHash: passwordHash(),
         active: true,
-        isTestFixture: true,
+        isTestFixture,
+        isDemoFixture,
       },
       {
         id: 'parent-lia',
@@ -88,7 +96,8 @@ export function createTestSeedDatabase() {
         role: 'parent',
         passwordHash: passwordHash(),
         active: true,
-        isTestFixture: true,
+        isTestFixture,
+        isDemoFixture,
       },
       {
         id: 'parent-pedro',
@@ -97,7 +106,8 @@ export function createTestSeedDatabase() {
         role: 'parent',
         passwordHash: passwordHash(),
         active: true,
-        isTestFixture: true,
+        isTestFixture,
+        isDemoFixture,
       },
       {
         id: 'parent-revoked',
@@ -106,7 +116,8 @@ export function createTestSeedDatabase() {
         role: 'parent',
         passwordHash: passwordHash(),
         active: true,
-        isTestFixture: true,
+        isTestFixture,
+        isDemoFixture,
       },
     ],
     classes: [
@@ -135,5 +146,21 @@ export function createTestSeedDatabase() {
       'child-caio': createInitialGameState(1),
     },
     sessions: [],
+    revokedSessionIds: [],
+    userSessionNotBefore: {},
   };
+}
+
+export function createTestSeedDatabase() {
+  return buildFictionalSeedDatabase(LOCAL_TEST_PASSWORD, {
+    isTestFixture: true,
+    isDemoFixture: false,
+  });
+}
+
+export function createDemoSeedDatabase(demoPassword) {
+  return buildFictionalSeedDatabase(demoPassword, {
+    isTestFixture: false,
+    isDemoFixture: true,
+  });
 }

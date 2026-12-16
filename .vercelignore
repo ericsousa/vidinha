@@ -1,0 +1,14 @@
+.agents
+.git
+AGENTS.md
+README.md
+docs
+mockup
+backend/data
+backend/test
+backend/README.md
+frontend/test
+frontend/README.md
+dist-frontend
+*.pdf
+*.tmp

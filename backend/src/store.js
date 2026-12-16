@@ -2,8 +2,20 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { applyGameAction, createInitialGameState, serializeGameState } from './game.js';
-import { createEmptyDatabase, createTestSeedDatabase } from './seed.js';
-import { generateSessionToken, hashSessionToken, verifyPassword } from './security.js';
+import {
+  LOCAL_TEST_PASSWORD,
+  createDemoSeedDatabase,
+  createEmptyDatabase,
+  createTestSeedDatabase,
+} from './seed.js';
+import {
+  generateSessionToken,
+  hashPassword,
+  hashSessionToken,
+  signSessionToken,
+  verifyPassword,
+  verifySignedSessionToken,
+} from './security.js';
 
 function atomicWriteJson(filePath, data) {
   const dir = path.dirname(filePath);
@@ -36,11 +48,52 @@ function normalizeName(value) {
   return value.trim().replace(/\s+/g, ' ');
 }
 
-export function createStore({ dataFile, testMode = true, sessionTtlMs = 7 * 24 * 60 * 60 * 1000 }) {
+export function createStore({
+  dataFile,
+  testMode = true,
+  demoMode = false,
+  demoPassword = null,
+  sessionSecret = null,
+  sessionTtlMs = 7 * 24 * 60 * 60 * 1000,
+}) {
   let db;
 
   function persist() {
     atomicWriteJson(dataFile, db);
+  }
+
+  function isUserAllowed(user) {
+    if (!user || user.active === false) {
+      return false;
+    }
+    if (user.isTestFixture && !testMode) {
+      return false;
+    }
+    if (user.isDemoFixture && !demoMode) {
+      return false;
+    }
+    return true;
+  }
+
+  function ensureDemoSeedUpToDate() {
+    if (!demoMode || !demoPassword) return;
+    const demoUsers = db.users.filter((u) => u.isDemoFixture);
+    if (demoUsers.length === 0) {
+      if (db.users.length === 0) {
+        db = createDemoSeedDatabase(demoPassword);
+        persist();
+      }
+      return;
+    }
+    if (!verifyPassword(demoPassword, demoUsers[0].passwordHash)) {
+      const now = Date.now();
+      for (const user of demoUsers) {
+        user.passwordHash = hashPassword(demoPassword);
+        db.userSessionNotBefore[user.id] = now;
+      }
+      db.sessions = [];
+      persist();
+    }
   }
 
   function load() {
@@ -55,8 +108,17 @@ export function createStore({ dataFile, testMode = true, sessionTtlMs = 7 * 24 *
       db.familyLinks ??= [];
       db.games ??= {};
       db.sessions ??= [];
+      db.revokedSessionIds ??= [];
+      db.userSessionNotBefore ??= {};
+      ensureDemoSeedUpToDate();
     } else {
-      db = testMode ? createTestSeedDatabase() : createEmptyDatabase();
+      if (demoMode && demoPassword) {
+        db = createDemoSeedDatabase(demoPassword);
+      } else if (testMode) {
+        db = createTestSeedDatabase();
+      } else {
+        db = createEmptyDatabase();
+      }
       persist();
     }
   }
@@ -76,12 +138,12 @@ export function createStore({ dataFile, testMode = true, sessionTtlMs = 7 * 24 *
   }
 
   function authenticate(username, password) {
-    const normalized = username.trim().toLowerCase();
-    const user = db.users.find((u) => u.username.toLowerCase() === normalized);
-    if (!user || user.active === false) {
+    if (demoMode && !testMode && typeof password === 'string' && password.toLowerCase() === LOCAL_TEST_PASSWORD) {
       return null;
     }
-    if (user.isTestFixture && !testMode) {
+    const normalized = username.trim().toLowerCase();
+    const user = db.users.find((u) => u.username.toLowerCase() === normalized);
+    if (!isUserAllowed(user)) {
       return null;
     }
     if (!verifyPassword(password, user.passwordHash)) {
@@ -90,11 +152,25 @@ export function createStore({ dataFile, testMode = true, sessionTtlMs = 7 * 24 *
     return toPublicUser(user);
   }
 
+  function pruneRevokedSessions(now) {
+    const before = db.revokedSessionIds.length;
+    db.revokedSessionIds = db.revokedSessionIds.filter((item) => item.expiresAt > now);
+    return db.revokedSessionIds.length !== before;
+  }
+
   function createSession(userId) {
-    const token = generateSessionToken();
-    const tokenHash = hashSessionToken(token);
     const now = Date.now();
     const expiresAt = now + sessionTtlMs;
+    const maxAgeSeconds = Math.max(1, Math.floor(sessionTtlMs / 1000));
+
+    if (sessionSecret) {
+      const jti = crypto.randomBytes(16).toString('hex');
+      const token = signSessionToken({ userId, jti, issuedAt: now, expiresAt }, sessionSecret);
+      return { token, maxAgeSeconds };
+    }
+
+    const token = generateSessionToken();
+    const tokenHash = hashSessionToken(token);
     db.sessions.push({
       tokenHash,
       userId,
@@ -102,18 +178,38 @@ export function createStore({ dataFile, testMode = true, sessionTtlMs = 7 * 24 *
       expiresAt,
     });
     persist();
-    return {
-      token,
-      maxAgeSeconds: Math.max(1, Math.floor(sessionTtlMs / 1000)),
-    };
+    return { token, maxAgeSeconds };
   }
 
   function getSessionUser(token) {
     if (typeof token !== 'string' || token.trim() === '') {
       return null;
     }
-    const tokenHash = hashSessionToken(token);
     const now = Date.now();
+
+    if (sessionSecret && token.startsWith('v1.')) {
+      const signed = verifySignedSessionToken(token, sessionSecret);
+      if (!signed || signed.expiresAt <= now) {
+        return null;
+      }
+      if (pruneRevokedSessions(now)) {
+        persist();
+      }
+      if (db.revokedSessionIds.some((item) => item.jti === signed.jti)) {
+        return null;
+      }
+      const notBefore = db.userSessionNotBefore[signed.userId];
+      if (typeof notBefore === 'number' && signed.issuedAt < notBefore) {
+        return null;
+      }
+      const user = getUserById(signed.userId);
+      if (!isUserAllowed(user)) {
+        return null;
+      }
+      return toPublicUser(user);
+    }
+
+    const tokenHash = hashSessionToken(token);
     const sessionIndex = db.sessions.findIndex((s) => s.tokenHash === tokenHash);
     if (sessionIndex === -1) {
       return null;
@@ -127,7 +223,7 @@ export function createStore({ dataFile, testMode = true, sessionTtlMs = 7 * 24 *
     }
 
     const user = getUserById(session.userId);
-    if (!user || user.active === false || (user.isTestFixture && !testMode)) {
+    if (!isUserAllowed(user)) {
       db.sessions.splice(sessionIndex, 1);
       persist();
       return null;
@@ -140,6 +236,21 @@ export function createStore({ dataFile, testMode = true, sessionTtlMs = 7 * 24 *
     if (typeof token !== 'string' || token.trim() === '') {
       return false;
     }
+
+    if (sessionSecret && token.startsWith('v1.')) {
+      const signed = verifySignedSessionToken(token, sessionSecret);
+      if (!signed) {
+        return false;
+      }
+      const now = Date.now();
+      pruneRevokedSessions(now);
+      if (!db.revokedSessionIds.some((item) => item.jti === signed.jti)) {
+        db.revokedSessionIds.push({ jti: signed.jti, expiresAt: signed.expiresAt });
+        persist();
+      }
+      return true;
+    }
+
     const tokenHash = hashSessionToken(token);
     const before = db.sessions.length;
     db.sessions = db.sessions.filter((s) => s.tokenHash !== tokenHash);
@@ -153,7 +264,12 @@ export function createStore({ dataFile, testMode = true, sessionTtlMs = 7 * 24 *
   function revokeUserSessions(userId) {
     const before = db.sessions.length;
     db.sessions = db.sessions.filter((s) => s.userId !== userId);
-    if (db.sessions.length !== before) {
+    let changed = db.sessions.length !== before;
+    if (sessionSecret) {
+      db.userSessionNotBefore[userId] = Date.now();
+      changed = true;
+    }
+    if (changed) {
       persist();
     }
   }
@@ -412,6 +528,7 @@ export function createStore({ dataFile, testMode = true, sessionTtlMs = 7 * 24 *
   return {
     dataFile,
     testMode,
+    demoMode,
     authenticate,
     createSession,
     getSessionUser,
