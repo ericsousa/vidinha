@@ -1,0 +1,14 @@
+{
+  "name": "vidinha-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API local Node.js do Vidinha conforme contrato local v1",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
